@@ -5,6 +5,7 @@ import Accueil from "./pages/Accueil.jsx";
 import Connexion from "./pages/Connexion.jsx";
 import Backoffice from "./pages/Backoffice.jsx";
 import Panier from "./pages/Panier.jsx";
+import PiedDePage from "./components/PiedDePage.jsx";
 
 // Navigation simple par le hash de l'URL : #/  #/connexion  #/panier  #/backoffice
 function useHash() {
@@ -21,6 +22,11 @@ export default function App() {
   const page = useHash();
   const userId = useSelector((s) => s.auth.user?.id);
   const [alerte, setAlerte] = useState(null);
+
+  // Haut de page à chaque changement de page
+  useEffect(() => {
+    if (page.startsWith("#/")) window.scrollTo(0, 0);
+  }, [page]);
 
   // JWT expiré ou révoqué (voir api.js) : on renvoie vers la connexion
   useEffect(() => {
@@ -47,6 +53,7 @@ export default function App() {
     <>
       <Menu />
       {contenu}
+      <PiedDePage />
     </>
   );
 }

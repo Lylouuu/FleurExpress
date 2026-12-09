@@ -5,7 +5,9 @@ import { isAuthentificated } from "../auth";
 // Carte d'un bouquet : composition, like (grisé si non authentifié), nombre de
 // likes cliquable (liste des likeurs), ajout au panier.
 // Sans authentification, le back-end n'envoie ni le prix ni le nombre de likes.
-export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onAjouter }) {
+const COULEURS = ["head-rose", "head-tulip", "head-field", "head-sun"];
+
+export default function Bouquet({ bouquet, couleur = 0, onLike, onVoirLikeurs, onAjouter }) {
   const authentifie = useSelector(isAuthentificated);
   const nbLikes = useSelector((s) => s.auth.likes[bouquet.id]) ?? bouquet.nbLikes;
   const liked = useSelector((s) => s.auth.mesLikes.includes(bouquet.id));
@@ -13,13 +15,13 @@ export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onAjouter }) {
   return (
     <div className="col">
       <div className="card bouquet-card h-100">
-        <div className="card-header head-rose">{bouquet.categorie || "Bouquet"}</div>
+        <div className={`card-header ${COULEURS[couleur % COULEURS.length]}`}>{bouquet.categorie || "Bouquet"}</div>
         <img src={bouquet.image} className="card-img-top" alt={bouquet.nom} />
         <div className="card-body">
           <h3 className="h5 card-title">{bouquet.nom}</h3>
           <p className="card-text">{bouquet.description}</p>
           {bouquet.fleurs?.length > 0 && (
-            <ul className="small text-secondary ps-3 mb-0">
+            <ul className="compo">
               {bouquet.fleurs.map((f) => (
                 <li key={f.id}>{f.BouquetFleur?.quantite} × {f.nom}</li>
               ))}
@@ -28,7 +30,7 @@ export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onAjouter }) {
         </div>
         <div className="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
           {bouquet.prix != null
-            ? <strong className="text-nowrap">{prixDA(bouquet.prix)}</strong>
+            ? <strong className="prix text-nowrap">{prixDA(bouquet.prix)}</strong>
             : <a href="#/connexion" className="small text-secondary">Prix réservé aux membres</a>}
           <div className="d-flex gap-2 align-items-center">
             <div className="btn-group btn-group-sm">
@@ -49,7 +51,7 @@ export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onAjouter }) {
               )}
             </div>
             <button type="button" className="btn btn-petal btn-sm" onClick={() => onAjouter(bouquet)} disabled={!authentifie}>
-              Ajouter au panier
+              🛒 Ajouter
             </button>
           </div>
         </div>

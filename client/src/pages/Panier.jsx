@@ -32,8 +32,9 @@ export default function Panier() {
   }
 
   return (
-    <main className="container py-5" style={{ marginTop: 56, maxWidth: 820 }}>
-      <h2 className="mb-4">Mon panier</h2>
+    <main className="container page" style={{ maxWidth: 860 }}>
+      <h2 className="page-titre">Mon panier</h2>
+      <p className="page-sous-titre">Vérifiez vos bouquets avant de valider l'achat.</p>
       {message && <div className={`alert alert-${message.type}`}>{message.texte}</div>}
 
       {!authentifie && (
@@ -45,7 +46,7 @@ export default function Panier() {
       {lignes.length === 0 ? (
         <p className="text-secondary">Votre panier est vide. <a href="#/">Voir les bouquets</a></p>
       ) : (
-        <div className="card card-body">
+        <div className="bloc p-4">
           <table className="table align-middle">
             <thead>
               <tr><th>Bouquet</th><th>Prix</th><th style={{ width: 130 }}>Quantité</th><th className="text-end">Sous-total</th><th></th></tr>

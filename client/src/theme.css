@@ -148,3 +148,38 @@ h1, h2, h3, h4, h5, .navbar-brand, .display-title {
   --bs-navbar-toggler-border-color: rgba(59, 30, 84, .35);
   box-shadow: 0 2px 14px rgba(59, 30, 84, .18);
 }
+/* ===== Appli React ===== */
+body { padding-top: 64px; }
+
+.page { padding-top: 2.5rem; padding-bottom: 3rem; }
+.page-titre { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: .25rem; }
+.page-sous-titre { color: var(--bs-secondary-color); margin-bottom: 1.75rem; }
+
+.navbar-brand .spinner-grow { width: .8rem; height: .8rem; }
+.navbar .btn-light { border: 0; font-weight: 600; color: var(--bs-primary); }
+.navbar .dropdown-toggle { border-radius: 2rem; padding: .35rem .9rem; }
+.navbar .btn-warning { border-radius: 2rem; padding: .35rem .9rem; font-weight: 600; }
+
+/* Cartes : pied plus aéré, bouton panier compact */
+.bouquet-card { transition: transform .2s ease, box-shadow .2s ease; }
+.bouquet-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(59, 30, 84, .18); }
+.bouquet-card .card-footer { padding: .85rem 1rem; }
+.bouquet-card .btn-petal.btn-sm { padding: .35rem .9rem; font-size: .85rem; }
+.bouquet-card .prix { font-size: 1.1rem; color: var(--bs-primary); }
+.bouquet-card .compo { font-size: .85rem; color: var(--bs-secondary-color); padding-left: 1.1rem; margin-bottom: 0; }
+
+/* Connexion */
+.carte-connexion { max-width: 420px; border: 0; border-radius: 1.25rem; overflow: hidden; box-shadow: 0 12px 40px rgba(59, 30, 84, .16); }
+.carte-connexion .bandeau {
+  padding: 1.75rem 1.5rem 1.25rem; text-align: center; color: #fff;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(245, 185, 33, .45), transparent 40%),
+    radial-gradient(circle at 10% 100%, rgba(228, 87, 122, .6), transparent 50%),
+    var(--bs-primary);
+}
+.carte-connexion .bandeau .emoji { font-size: 2.2rem; line-height: 1; }
+
+/* Blocs blancs (panier, back-office) */
+.bloc { background: #fff; border: 0; border-radius: 1rem; box-shadow: 0 6px 22px rgba(59, 30, 84, .10); }
+
+footer.site { margin-top: 0; }

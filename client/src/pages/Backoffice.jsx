@@ -23,7 +23,7 @@ export default function Backoffice() {
 
   if (utilisateur?.role !== "employe") {
     return (
-      <main className="container py-5" style={{ marginTop: 56 }}>
+      <main className="container page">
         <div className="alert alert-warning">
           Réservé aux employés. <a href="#/connexion">Se connecter</a>
         </div>
@@ -75,12 +75,13 @@ export default function Backoffice() {
   }
 
   if (!brouillon) {
-    return <main className="container py-5" style={{ marginTop: 56 }}>Chargement…</main>;
+    return <main className="container page">Chargement…</main>;
   }
 
   return (
-    <main className="container py-5" style={{ marginTop: 56 }}>
-      <h2 className="mb-3">Back-office : nouveau bouquet</h2>
+    <main className="container page">
+      <h2 className="page-titre">Back-office</h2>
+      <p className="page-sous-titre">Confection d'un nouveau bouquet.</p>
       <div className="alert alert-info">
         Le bouquet en cours est gardé en session et sauvegardé automatiquement :
         vous pouvez vous déconnecter et reprendre plus tard.
@@ -90,7 +91,7 @@ export default function Backoffice() {
       <div className="row g-4">
         <div className="col-lg-7">
           {/* key : le formulaire est recréé quand le brouillon change (valeurs à jour) */}
-          <form key={`infos-${brouillon.nom}-${brouillon.prix}`} onSubmit={enregistrerInfos} className="card card-body mb-4">
+          <form key={`infos-${brouillon.nom}-${brouillon.prix}`} onSubmit={enregistrerInfos} className="bloc p-4 mb-4">
             <h3 className="h5">1. Informations</h3>
             <div className="row g-3">
               <div className="col-md-6">
@@ -113,7 +114,7 @@ export default function Backoffice() {
             <button className="btn btn-outline-primary mt-3 align-self-start">Enregistrer</button>
           </form>
 
-          <form onSubmit={ajouterFleur} className="card card-body mb-4">
+          <form onSubmit={ajouterFleur} className="bloc p-4 mb-4">
             <h3 className="h5">2. Composition (type et nombre de fleurs)</h3>
             <div className="row g-2 align-items-end">
               <div className="col-md-6">
@@ -134,7 +135,7 @@ export default function Backoffice() {
             </div>
           </form>
 
-          <form onSubmit={envoyerImage} className="card card-body">
+          <form onSubmit={envoyerImage} className="bloc p-4">
             <h3 className="h5">3. Image</h3>
             <div className="input-group">
               <input className="form-control" type="file" name="image" accept="image/*" required />
@@ -144,7 +145,7 @@ export default function Backoffice() {
         </div>
 
         <div className="col-lg-5">
-          <div className="card card-body">
+          <div className="bloc p-4">
             <h3 className="h5">Bouquet en cours</h3>
             {brouillon.image && <img src={brouillon.image} alt="" className="w-100 rounded mb-3" style={{ maxHeight: 220, objectFit: "cover" }} />}
             <p className="mb-1">
