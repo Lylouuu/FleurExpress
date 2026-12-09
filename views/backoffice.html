@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleurExpress | Back-office</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        body { background-color: #fffafc; padding-top: 76px; }
+        .bloc { background: white; border-radius: 14px; box-shadow: 0 4px 15px rgba(100, 40, 70, 0.12); }
+        h2 { color: #9b2455; font-size: 1.2rem; font-weight: bold; }
+        #apercu { max-height: 220px; object-fit: cover; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/">FleurExpress · Back-office</a>
+        <div class="text-white">
+            <span id="employe"></span>
+            <button id="deconnexion" class="btn btn-sm btn-light ms-2">Déconnexion</button>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <div class="alert alert-info">
+        Le bouquet en cours est gardé en session et sauvegardé automatiquement :
+        vous pouvez vous déconnecter et reprendre plus tard.
+    </div>
+    <div id="message" class="alert d-none"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form id="formInfos" class="bloc p-4 mb-4">
+                <h2>1. Informations du bouquet</h2>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="nom">Nom</label>
+                        <input class="form-control" id="nom" name="nom" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="categorie">Catégorie</label>
+                        <input class="form-control" id="categorie" name="categorie" placeholder="Passion, Printemps…">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="prix">Prix de vente (DA)</label>
+                        <input class="form-control" id="prix" name="prix" type="number" min="0" step="1" placeholder="Vide = coût des fleurs">
+                    </div>
+                </div>
+                <button class="btn btn-outline-primary mt-3">Enregistrer les informations</button>
+            </form>
+
+            <form id="formFleur" class="bloc p-4 mb-4">
+                <h2>2. Composition</h2>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label" for="fleurId">Fleur</label>
+                        <select class="form-select" id="fleurId" name="fleurId" required></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label" for="quantite">Nombre</label>
+                        <input class="form-control" id="quantite" name="quantite" type="number" min="1" value="1" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100">Ajouter</button>
+                    </div>
+                </div>
+            </form>
+
+            <form id="formImage" class="bloc p-4">
+                <h2>3. Image</h2>
+                <div class="input-group">
+                    <input class="form-control" type="file" name="image" accept="image/*" required>
+                    <button class="btn btn-outline-primary">Téléverser</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="bloc p-4">
+                <h2>Bouquet en cours</h2>
+                <img id="apercu" class="w-100 mb-3 d-none" alt="Image du bouquet">
+                <p class="mb-1"><strong id="rNom"></strong> <span id="rCategorie" class="badge bg-secondary"></span></p>
+                <p id="rDescription" class="text-muted small"></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Fleur</th><th>Nb</th><th>Sous-total</th><th></th></tr></thead>
+                    <tbody id="lignes"></tbody>
+                </table>
+                <p class="mb-1">Coût des fleurs : <strong id="cout"></strong></p>
+                <p>Prix de vente : <strong id="rPrix"></strong></p>
+                <div class="d-flex gap-2">
+                    <button id="finaliser" class="btn btn-primary flex-grow-1">Finaliser le bouquet</button>
+                    <button id="abandonner" class="btn btn-outline-danger">Abandonner</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const $ = (id) => document.getElementById(id);
+    const da = (n) => `${Number(n).toLocaleString("fr-FR")} DA`;
+
+    function message(texte, type = "success") {
+        const el = $("message");
+        el.className = `alert alert-${type}`;
+        el.textContent = texte;
+    }
+
+    async function api(url, options = {}) {
+        const rep = await fetch(url, options);
+        const data = await rep.json();
+        if (rep.status === 401 || rep.status === 403) location.href = "/connexion";
+        if (!rep.ok) throw new Error(data.erreur || "Erreur");
+        return data;
+    }
+    const json = (method, body) => ({ method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+    function afficher(b) {
+        $("nom").value = b.nom; $("categorie").value = b.categorie;
+        $("description").value = b.description; $("prix").value = b.prix ?? "";
+        $("rNom").textContent = b.nom || "(sans nom)";
+        $("rCategorie").textContent = b.categorie;
+        $("rDescription").textContent = b.description;
+        $("apercu").classList.toggle("d-none", !b.image);
+        if (b.image) $("apercu").src = b.image;
+
+        const tbody = $("lignes");
+        tbody.replaceChildren();
+        for (const l of b.fleurs) {
+            const tr = document.createElement("tr");
+            for (const v of [l.nom, l.quantite, da(l.prixUnitaire * l.quantite)]) {
+                const td = document.createElement("td"); td.textContent = v; tr.append(td);
+            }
+            const td = document.createElement("td");
+            const btn = document.createElement("button");
+            btn.className = "btn btn-sm btn-link text-danger p-0"; btn.textContent = "Retirer";
+            btn.onclick = () => action(() => api(`/api/backoffice/brouillon/fleurs/${l.fleurId}`, { method: "DELETE" }));
+            td.append(btn); tr.append(td); tbody.append(tr);
+        }
+        $("cout").textContent = da(b.coutFleurs);
+        $("rPrix").textContent = da(b.prix ?? b.coutFleurs);
+    }
+
+    async function action(fn, succes) {
+        try {
+            const r = await fn();
+            if (r && r.fleurs) afficher(r);
+            if (succes) message(succes);
+            return r;
+        } catch (e) { message(e.message, "danger"); }
+    }
+
+    $("formInfos").onsubmit = (e) => {
+        e.preventDefault();
+        action(() => api("/api/backoffice/brouillon/infos", json("PUT", Object.fromEntries(new FormData(e.target)))), "Informations enregistrées.");
+    };
+    $("formFleur").onsubmit = (e) => {
+        e.preventDefault();
+        action(() => api("/api/backoffice/brouillon/fleurs", json("POST", Object.fromEntries(new FormData(e.target)))));
+    };
+    $("formImage").onsubmit = (e) => {
+        e.preventDefault();
+        action(() => api("/api/backoffice/brouillon/image", { method: "POST", body: new FormData(e.target) }), "Image téléversée.");
+    };
+    $("abandonner").onclick = () => {
+        if (confirm("Abandonner le bouquet en cours ?")) action(() => api("/api/backoffice/brouillon", { method: "DELETE" }), "Brouillon supprimé.");
+    };
+    $("finaliser").onclick = async () => {
+        const b = await action(() => api("/api/backoffice/brouillon/finaliser", { method: "POST" }));
+        if (b) {
+            message(`Bouquet « ${b.nom} » créé !`);
+            action(() => api("/api/backoffice/brouillon"));
+        }
+    };
+    $("deconnexion").onclick = async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        location.href = "/connexion";
+    };
+
+    (async () => {
+        const moi = await api("/api/auth/me");
+        if (!moi) return (location.href = "/connexion");
+        $("employe").textContent = moi.nomComplet;
+        const fleurs = await api("/api/fleurs");
+        for (const f of fleurs) $("fleurId").append(new Option(`${f.nom} (${da(f.prixUnitaire)})`, f.id));
+        afficher(await api("/api/backoffice/brouillon"));
+    })();
+</script>
+</body>
+</html>

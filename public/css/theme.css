@@ -1,0 +1,150 @@
+/* =========================================================
+   Thème "Floréal" - public/css/theme.css
+   À charger APRÈS bootstrap.min.css
+   ========================================================= */
+
+/* ===== Couleurs et polices du thème ===== */
+:root {
+  --bs-primary: #3b1e54;
+  --bs-primary-rgb: 59, 30, 84;
+  --bs-body-bg: #f8f5fc;
+  --bs-body-color: #2a2230;
+  --fl-rose: #e4577a;
+  --fl-rose-dark: #c93f63;
+  --fl-leaf: #1f4d3a;
+  --fl-display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+html { scroll-padding-top: 72px; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand, .display-title {
+  font-family: var(--fl-display);
+  letter-spacing: -0.01em;
+}
+
+/* ===== Barre de menu (question 1) ===== */
+.navbar { box-shadow: 0 2px 18px rgba(20, 8, 30, .35); }
+.navbar-brand { font-size: 1.45rem; font-weight: 700; }
+
+.dropdown-menu {
+  border: 0;
+  border-radius: .75rem;
+  box-shadow: 0 12px 30px rgba(20, 8, 30, .25);
+  padding: .5rem;
+}
+.dropdown-item { border-radius: .5rem; padding: .5rem .9rem; }
+.dropdown-item:hover,
+.dropdown-item:active { background: #f1e6f7; color: var(--bs-primary); }
+
+/* ===== Bouton rose du site ===== */
+.btn-petal {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--fl-rose);
+  --bs-btn-border-color: var(--fl-rose);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--fl-rose-dark);
+  --bs-btn-hover-border-color: var(--fl-rose-dark);
+  --bs-btn-active-bg: var(--fl-rose-dark);
+  --bs-btn-active-border-color: var(--fl-rose-dark);
+  --bs-btn-focus-shadow-rgb: 228, 87, 122;
+  font-weight: 600;
+  padding: .6rem 1.3rem;
+  border-radius: 2rem;
+}
+
+/* ===== Slider (question 2) ===== */
+.hero .carousel-item { height: min(82vh, 680px); min-height: 460px; }
+.hero .carousel-item img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Dégradé sombre à gauche pour que le texte reste lisible */
+.hero .carousel-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(14, 6, 22, .72) 0%, rgba(14, 6, 22, .25) 55%, transparent 80%);
+}
+
+.hero .carousel-caption {
+  z-index: 2;
+  text-align: left;
+  left: 7%;
+  right: auto;
+  bottom: 20%;
+  max-width: 30rem;
+}
+.hero .carousel-caption h2 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: 1.05;
+  margin-bottom: .75rem;
+}
+.hero .carousel-caption p { font-size: 1.15rem; margin-bottom: 1.5rem; }
+
+.hero .carousel-indicators {
+  z-index: 3;
+  justify-content: flex-start;
+  margin-left: 7%;
+  margin-bottom: 1.5rem;
+}
+.hero .carousel-control-prev,
+.hero .carousel-control-next { z-index: 3; width: 8%; }
+
+/* ===== Cartes (question 3) ===== */
+.bouquet-card {
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 6px 22px rgba(59, 30, 84, .12);
+}
+.bouquet-card .card-header {
+  border: 0;
+  font-family: var(--fl-display);
+  font-weight: 700;
+  padding: .75rem 1rem;
+}
+.bouquet-card .card-footer {
+  background: #fff;
+  border-top: 1px dashed #d8c9e6;
+}
+.bouquet-card img { aspect-ratio: 10 / 7; object-fit: cover; }
+
+/* Couleur d'en-tête de chaque carte */
+.head-rose  { background: #e4577a; color: #fff; }
+.head-tulip { background: #ff8a5b; color: #3a1a0c; }
+.head-sun   { background: #f5b921; color: #3a2a00; }
+.head-field { background: #8f6fc2; color: #fff; }
+
+/* ===== Panneau / jumbotron (question 4) ===== */
+.panel-jumbo {
+  color: #fff;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(245, 185, 33, .45), transparent 38%),
+    radial-gradient(circle at 78% 100%, rgba(228, 87, 122, .55), transparent 45%),
+    var(--fl-leaf);
+}
+
+/* ===== Pied de page de classe "alert" (question 5) ===== */
+.alert-primary {
+  --bs-alert-color: #3b1e54;
+  --bs-alert-bg: #e7dbf2;
+  --bs-alert-border-color: #cdb7e0;
+  --bs-alert-link-color: #2a1540;
+}
+
+/* ===== Navbar mauve clair ===== */
+.navbar.bg-primary {
+  background-color: #dcc9f0 !important;                  /* mauve clair */
+  --bs-navbar-color: rgba(59, 30, 84, .75);              /* liens */
+  --bs-navbar-hover-color: #3b1e54;                      /* liens au survol */
+  --bs-navbar-active-color: #3b1e54;                     /* lien actif */
+  --bs-navbar-brand-color: #3b1e54;                      /* nom du site */
+  --bs-navbar-brand-hover-color: #3b1e54;
+  --bs-navbar-toggler-border-color: rgba(59, 30, 84, .35);
+  box-shadow: 0 2px 14px rgba(59, 30, 84, .18);
+}

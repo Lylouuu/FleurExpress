@@ -1,0 +1,74 @@
+const express = require("express")
+const path = require('path')
+const session = require("express-session")
+const { sequelize, initialiserBase } = require("./models")
+const { identifier } = require("./middlewares/auth")
+const seed = require("./seed")
+const SequelizeStore = require("./sessionStore")
+
+const server = express();
+
+server.use(express.json())
+server.use(express.urlencoded({ extended: true }))
+
+// Données de session (utilisateur connecté, brouillon de bouquet - Q9)
+server.use(session({
+  secret: process.env.SESSION_SECRET || "fleurs-de-saison-secret-dev",
+  store: new SequelizeStore(sequelize), // sessions en base : elles survivent aux redémarrages
+  resave: false,
+  saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: "lax", maxAge: 1000 * 60 * 60 * 8 },
+}))
+
+server.use('/css', express.static(path.join(__dirname, 'node_modules/bootstrap/dist/css')))
+server.use('/js', express.static(path.join(__dirname, 'node_modules/bootstrap/dist/js')))
+server.use('/js', express.static(path.join(__dirname, 'node_modules/jquery/dist')))
+
+server.use(express.static(path.join(__dirname, 'public')))
+
+// API
+server.use(identifier) // req.user = utilisateur courant (ou null)
+server.use("/api/bouquets", require("./routes/bouquets")) // Router + contrôleur Bouquet
+server.use("/api/auth", require("./routes/auth"))
+server.use("/api/backoffice", require("./routes/backoffice"))
+const api = require("./routes/api")
+server.use("/api", api)
+server.get("/like", ...api.routeLikeSerie2) // route de la Série 2, désormais sur la base
+
+// Pages
+server.get("/", (req, res) => res.sendFile(path.join(__dirname, 'views/index.html')))
+server.get("/connexion", (req, res) => res.sendFile(path.join(__dirname, 'views/connexion.html')))
+server.get("/backoffice", (req, res) => {
+  if (req.session.user?.role !== "employe") return res.redirect("/connexion")
+  res.sendFile(path.join(__dirname, 'views/backoffice.html'))
+})
+
+// Erreurs non prévues des routes async (Express 5 les transmet ici)
+server.use((err, req, res, next) => {
+  if (err.status) return res.status(err.status).json({ erreur: err.message })
+  if (err.name === "SequelizeUniqueConstraintError") return res.status(409).json({ erreur: "Ce nom est déjà utilisé" })
+  if (err.name === "SequelizeValidationError") return res.status(400).json({ erreur: err.errors.map((e) => e.message).join(", ") })
+  console.error(err)
+  res.status(500).json({ erreur: "Erreur serveur" })
+})
+
+// Q7 : au démarrage, création des tables puis insertion des données de test (sans écrasement)
+async function demarrer() {
+  await initialiserBase()
+  await seed()
+  // Express 5 passe l'erreur éventuelle (ex. port déjà utilisé) au callback
+  server.listen(5000, (err) => {
+    if (err) {
+      console.error(err.code === "EADDRINUSE"
+        ? "Le port 5000 est déjà utilisé : un autre serveur tourne déjà (fermez-le ou son terminal)."
+        : err)
+      process.exit(1)
+    }
+    console.log('Listening on port ' + 5000);
+  });
+}
+
+demarrer().catch((e) => {
+  console.error("Échec du démarrage :", e)
+  process.exit(1)
+})

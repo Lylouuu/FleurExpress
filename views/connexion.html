@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FleurExpress | Connexion</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        body { background-color: #fffafc; }
+        .carte { max-width: 400px; border-radius: 14px; box-shadow: 0 4px 15px rgba(100, 40, 70, 0.12); }
+        h1 { color: #9b2455; }
+    </style>
+</head>
+<body class="d-flex align-items-center min-vh-100">
+    <div class="container">
+        <form id="form" class="carte bg-white p-4 mx-auto">
+            <h1 class="h4 mb-3 text-center">Connexion FleurExpress</h1>
+            <div class="mb-3">
+                <label class="form-label" for="login">Login</label>
+                <input class="form-control" id="login" name="login" required autocomplete="username">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="motDePasse">Mot de passe</label>
+                <input class="form-control" id="motDePasse" name="motDePasse" type="password" required autocomplete="current-password">
+            </div>
+            <div id="erreur" class="alert alert-danger d-none"></div>
+            <button class="btn btn-primary w-100">Se connecter</button>
+            <p class="small text-muted mt-3 mb-0">
+                Comptes de test : <code>admin / admin123</code> (employé),
+                <code>lynda / lynda123</code> (cliente)
+            </p>
+            <a href="/" class="d-block text-center mt-2">Retour à l'accueil</a>
+        </form>
+    </div>
+    <script>
+        document.getElementById("form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const corps = Object.fromEntries(new FormData(e.target));
+            const rep = await fetch("/api/auth/login", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps),
+            });
+            const data = await rep.json();
+            if (!rep.ok) {
+                const el = document.getElementById("erreur");
+                el.textContent = data.erreur;
+                el.classList.remove("d-none");
+                return;
+            }
+            location.href = data.role === "employe" ? "/backoffice" : "/";
+        });
+    </script>
+</body>
+</html>

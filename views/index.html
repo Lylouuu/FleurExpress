@@ -1,0 +1,348 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/theme.css">
+  <title>Fleurs de saison</title>
+</head>
+
+<body>
+
+<!-- MENU -->
+<nav class="navbar navbar-dark bg-primary fixed-top">
+  <div class="container">
+
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#accueil">
+      <span class="spinner-grow spinner-grow-sm text-warning"></span>
+      Fleurs de saison
+    </a>
+
+    <button class="navbar-toggler" type="button"
+      data-bs-toggle="collapse" data-bs-target="#menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto mb-2">
+
+        <li class="nav-item">
+          <a class="nav-link active" href="#accueil">Accueil</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#bouquets">Services</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#livraison">Contact</a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#"
+            data-bs-toggle="dropdown">Nos bouquets</a>
+
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#bouquets">Roses</a></li>
+            <li><a class="dropdown-item" href="#bouquets">Tulipes</a></li>
+            <li><a class="dropdown-item" href="#bouquets">Tournesols</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#"
+            data-bs-toggle="dropdown">Occasions</a>
+
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#livraison">Anniversaire</a></li>
+            <li><a class="dropdown-item" href="#livraison">Mariage</a></li>
+            <li><a class="dropdown-item" href="#livraison">Remerciements</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="#livraison">Livraison</a>
+        </li>
+
+      </ul>
+      <div id="compte" class="d-flex align-items-center"></div>
+    </div>
+  </div>
+</nav>
+
+
+<!-- CARROUSEL -->
+<div id="hero" class="carousel slide carousel-fade hero"
+  data-bs-ride="carousel">
+
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#hero"
+      data-bs-slide-to="0" class="active"></button>
+
+    <button type="button" data-bs-target="#hero"
+      data-bs-slide-to="1"></button>
+
+    <button type="button" data-bs-target="#hero"
+      data-bs-slide-to="2"></button>
+
+    <button type="button" data-bs-target="#hero"
+      data-bs-slide-to="3"></button>
+  </div>
+
+  <div class="carousel-inner">
+
+    <div class="carousel-item active" data-bs-interval="5000">
+      <img src="https://images.unsplash.com/photo-1621832990437-02599ece5c80?w=500&auto=format&fit=crop&q=60"
+        class="d-block w-100" alt="Roses">
+
+      <div class="carousel-caption">
+        <h2>Roses de saison</h2>
+        <p>Douze tiges à longue floraison.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="5000">
+      <img src="https://images.unsplash.com/photo-1778834604139-a1d41d5cd2cb?q=80&w=870&auto=format&fit=crop"
+        class="d-block w-100" alt="Tulipes">
+
+      <div class="carousel-caption">
+        <h2>Tulipes en cornet</h2>
+        <p>Quinze tulipes mêlées.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="5000">
+      <img src="https://images.unsplash.com/photo-1599270613570-a620f2e59f75?q=80&w=870&auto=format&fit=crop"
+        class="d-block w-100" alt="Tournesols">
+
+      <div class="carousel-caption">
+        <h2>Tournesols</h2>
+        <p>Huit grandes fleurs.</p>
+      </div>
+    </div>
+
+    <div class="carousel-item" data-bs-interval="5000">
+      <img src="https://images.unsplash.com/photo-1622453627820-9bb1a7cbc702?q=80&w=870&auto=format&fit=crop"
+        class="d-block w-100" alt="Marguerites">
+
+      <div class="carousel-caption">
+        <h2>Champêtre</h2>
+        <p>Marguerites et lavande.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="carousel-control-prev" type="button"
+    data-bs-target="#hero" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+
+  <button class="carousel-control-next" type="button"
+    data-bs-target="#hero" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+
+</div>
+
+
+<!-- LES BOUQUETS (chargés depuis la base de données via /api/bouquets) -->
+<section class="container py-5" id="bouquets">
+
+  <h2 class="mb-1">Nos compositions de la semaine</h2>
+
+  <p class="text-secondary mb-4">
+    Choisissez un bouquet, indiquez l'adresse,
+    nous nous occupons du reste.
+  </p>
+
+  <div id="message" class="alert d-none"></div>
+
+  <div id="listeBouquets" class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4">
+    <p class="text-secondary">Chargement des bouquets…</p>
+  </div>
+</section>
+
+
+<!-- LIVRAISON -->
+<section class="container pb-5" id="livraison">
+
+  <div class="row">
+    <div class="col-12">
+
+      <div class="panel-jumbo p-4 p-md-5">
+
+        <h2 class="display-title display-5 mb-3">
+          Une adresse, un jour, un bouquet
+        </h2>
+
+        <p class="lead mb-4">
+          Choisissez votre bouquet préféré et profitez
+          de notre service de livraison.
+        </p>
+
+        <a href="#bouquets"
+          class="btn btn-warning btn-lg rounded-pill fw-semibold px-4">
+          Choisir un bouquet
+        </a>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer class="alert alert-primary rounded-0 border-0 mb-0 py-4">
+
+  <div class="container">
+
+    <div class="row gy-3 align-items-center">
+
+      <div class="col-md-8">
+        <p class="mb-0">
+          Fleurs de saison : vos bouquets préférés.
+        </p>
+      </div>
+
+      <div class="col-md-4 text-md-end">
+        <a href="#droits" class="alert-link">
+          Droits des utilisateurs
+        </a>
+      </div>
+
+    </div>
+
+    <hr>
+
+    <p class="mb-0 small">
+      &copy; 2026 Fleurs de saison. Tous droits réservés.
+    </p>
+
+  </div>
+</footer>
+
+
+<!-- JAVASCRIPT -->
+<script src="/js/jquery.min.js"></script>
+<script src="/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const da = (n) => `${Number(n).toLocaleString("fr-FR")} DA`;
+let utilisateur = null;
+
+function message(texte, type = "success") {
+  const el = document.getElementById("message");
+  el.className = `alert alert-${type}`;
+  el.textContent = texte;
+}
+
+// Lien Connexion / Déconnexion dans le menu
+function afficherCompte() {
+  const zone = document.getElementById("compte");
+  zone.replaceChildren();
+  if (!utilisateur) {
+    const a = document.createElement("a");
+    a.className = "btn btn-sm btn-light"; a.href = "/connexion"; a.textContent = "Connexion";
+    zone.append(a);
+    return;
+  }
+  const nom = document.createElement("span");
+  nom.className = "text-white me-2"; nom.textContent = utilisateur.nomComplet;
+  zone.append(nom);
+  if (utilisateur.role === "employe") {
+    const bo = document.createElement("a");
+    bo.className = "btn btn-sm btn-warning me-2"; bo.href = "/backoffice"; bo.textContent = "Back-office";
+    zone.append(bo);
+  }
+  const btn = document.createElement("button");
+  btn.className = "btn btn-sm btn-light"; btn.textContent = "Déconnexion";
+  btn.onclick = async () => { await fetch("/api/auth/logout", { method: "POST" }); location.reload(); };
+  zone.append(btn);
+}
+
+function carte(b) {
+  const col = document.createElement("div");
+  col.className = "col";
+  col.innerHTML = `
+    <div class="card bouquet-card h-100">
+      <div class="card-header head-rose"></div>
+      <img class="card-img-top" alt="">
+      <div class="card-body">
+        <h3 class="h5 card-title"></h3>
+        <p class="card-text"></p>
+        <ul class="small text-secondary ps-3 mb-0 compo"></ul>
+      </div>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <strong class="prix"></strong>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm like-btn"></button>
+          <button class="btn btn-petal btn-sm commander">Commander</button>
+        </div>
+      </div>
+    </div>`;
+  col.querySelector(".card-header").textContent = b.categorie || "Bouquet";
+  const img = col.querySelector("img");
+  img.src = b.image; img.alt = b.nom;
+  col.querySelector(".card-title").textContent = b.nom;
+  col.querySelector(".card-text").textContent = b.description;
+  col.querySelector(".prix").textContent = da(b.prix);
+  for (const f of b.fleurs) {
+    const li = document.createElement("li");
+    li.textContent = `${f.BouquetFleur.quantite} × ${f.nom}`;
+    col.querySelector(".compo").append(li);
+  }
+
+  const like = col.querySelector(".like-btn");
+  const majLike = () => {
+    like.textContent = `${b.likeParMoi ? "❤️" : "🤍"} ${b.nbLikes}`;
+    like.classList.toggle("btn-danger", b.likeParMoi);
+    like.classList.toggle("btn-outline-danger", !b.likeParMoi);
+  };
+  majLike();
+  like.onclick = async () => {
+    if (!utilisateur) return (location.href = "/connexion");
+    const rep = await fetch(`/api/bouquets/${b.id}/like`, { method: "POST" });
+    const data = await rep.json();
+    if (!rep.ok) return message(data.erreur, "danger");
+    Object.assign(b, data);
+    majLike();
+  };
+
+  col.querySelector(".commander").onclick = async () => {
+    if (!utilisateur) return (location.href = "/connexion");
+    const rep = await fetch("/api/achats", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lignes: [{ bouquetId: b.id, quantite: 1 }] }),
+    });
+    const data = await rep.json();
+    if (!rep.ok) return message(data.erreur, "danger");
+    message(`Commande enregistrée : « ${b.nom} » pour ${da(data.montantTotal)}.`);
+  };
+  return col;
+}
+
+async function charger() {
+  const liste = document.getElementById("listeBouquets");
+  try {
+    const [moi, bouquets] = await Promise.all([
+      fetch("/api/auth/me").then((r) => r.json()),
+      fetch("/api/bouquets").then((r) => r.json()),
+    ]);
+    utilisateur = moi;
+    afficherCompte();
+    liste.replaceChildren(...bouquets.map(carte));
+  } catch (e) {
+    console.error(e);
+    liste.replaceChildren();
+    message("Impossible de charger les bouquets.", "danger");
+  }
+}
+
+charger();
+</script>
+
+</body>
+</html>
