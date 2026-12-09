@@ -1,25 +1,20 @@
 import { useEffect, useState } from "react";
+import { fetchData } from "../api";
 import { enregistrerBouquets } from "../stockage";
 
-// Q2 : composant appelé par App lors de sa création.
-// Il se connecte au back-end avec fetch (GET /api/bouquets), enregistre le
-// tableau reçu dans localStorage puis le transmet à App.
+// Composant appelé par la page d'accueil à sa création : il récupère les bouquets
+// du back-end (avec le JWT s'il existe), les enregistre dans localStorage et les
+// transmet à la page.
 export default function ChargementBouquets({ onCharge }) {
   const [etat, setEtat] = useState("chargement");
 
   useEffect(() => {
     let annule = false;
-
-    fetch("/api/bouquets")
-      .then((rep) => {
-        if (!rep.ok) throw new Error(`HTTP ${rep.status}`);
-        return rep.json();
-      })
+    fetchData("/api/bouquets")
       .then((data) => {
         if (annule) return;
-        const mesBouquets = data.map((b) => ({ ...b, liked: b.likeParMoi ?? false }));
-        enregistrerBouquets(mesBouquets);
-        onCharge(mesBouquets);
+        enregistrerBouquets(data);
+        onCharge(data);
         setEtat("ok");
       })
       .catch((err) => {
@@ -27,7 +22,6 @@ export default function ChargementBouquets({ onCharge }) {
         console.error("Back-end injoignable :", err);
         setEtat("erreur");
       });
-
     return () => { annule = true; };
   }, [onCharge]);
 

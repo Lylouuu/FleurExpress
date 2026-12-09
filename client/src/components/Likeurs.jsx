@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { fetchData } from "../api";
 
 // Fenêtre listant les utilisateurs qui ont liké un bouquet
 export default function Likeurs({ bouquet, onFermer }) {
@@ -7,7 +7,7 @@ export default function Likeurs({ bouquet, onFermer }) {
   const [erreur, setErreur] = useState(null);
 
   useEffect(() => {
-    api(`/api/bouquets/${bouquet.id}/likeurs`).then(setLikeurs).catch((e) => setErreur(e.message));
+    fetchData(`/api/bouquets/${bouquet.id}/likeurs`).then(setLikeurs).catch((e) => setErreur(e.message));
   }, [bouquet.id]);
 
   useEffect(() => {

@@ -68,6 +68,12 @@ const BrouillonBouquet = sequelize.define("BrouillonBouquet", {
 User.hasOne(BrouillonBouquet, { as: "brouillon", foreignKey: { name: "UserId", unique: true } });
 BrouillonBouquet.belongsTo(User);
 
+// Exercice 3 - Q5 : jetons JWT invalidés par un logout (jusqu'à leur expiration)
+const JetonRevoque = sequelize.define("JetonRevoque", {
+    jti: { type: DataTypes.STRING, allowNull: false, unique: true },
+    expires: { type: DataTypes.DATE, allowNull: false },
+});
+
 // Création des tables + ajout des colonnes apparues après la création de la base
 async function initialiserBase() {
     await sequelize.sync();
@@ -78,4 +84,4 @@ async function initialiserBase() {
     }
 }
 
-module.exports = { sequelize, initialiserBase, Fleur, Bouquet, User, BouquetFleur, Like, Achat, LigneAchat, BrouillonBouquet };
+module.exports = { sequelize, initialiserBase, JetonRevoque, Fleur, Bouquet, User, BouquetFleur, Like, Achat, LigneAchat, BrouillonBouquet };

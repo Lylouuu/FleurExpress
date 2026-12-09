@@ -1,10 +1,14 @@
+import { useSelector } from "react-redux";
 import { prixDA } from "../api";
 import { isAuthentificated } from "../auth";
 
-// Carte d'un bouquet : composition, like (grisé si non authentifié),
-// nombre de likes cliquable (liste des likeurs), achat.
-export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onCommander }) {
-  const authentifie = isAuthentificated();
+// Carte d'un bouquet : composition, like (grisé si non authentifié), nombre de
+// likes cliquable (liste des likeurs), ajout au panier.
+// Sans authentification, le back-end n'envoie ni le prix ni le nombre de likes.
+export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onAjouter }) {
+  const authentifie = useSelector(isAuthentificated);
+  const nbLikes = useSelector((s) => s.auth.likes[bouquet.id]) ?? bouquet.nbLikes;
+  const liked = useSelector((s) => s.auth.mesLikes.includes(bouquet.id));
 
   return (
     <div className="col">
@@ -23,29 +27,29 @@ export default function Bouquet({ bouquet, onLike, onVoirLikeurs, onCommander })
           )}
         </div>
         <div className="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <strong className="text-nowrap">{prixDA(bouquet.prix)}</strong>
+          {bouquet.prix != null
+            ? <strong className="text-nowrap">{prixDA(bouquet.prix)}</strong>
+            : <a href="#/connexion" className="small text-secondary">Prix réservé aux membres</a>}
           <div className="d-flex gap-2 align-items-center">
             <div className="btn-group btn-group-sm">
               <button
                 type="button"
-                className={`btn ${bouquet.liked ? "btn-danger" : "btn-outline-danger"}`}
+                className={`btn ${liked ? "btn-danger" : "btn-outline-danger"}`}
                 onClick={() => onLike(bouquet.id)}
                 disabled={!authentifie}
-                title={authentifie ? (bouquet.liked ? "Retirer le like" : "Liker") : "Connectez-vous pour liker"}
+                title={authentifie ? (liked ? "Retirer le like" : "Liker") : "Connectez-vous pour liker"}
               >
-                {bouquet.liked ? "❤️" : "🤍"}
+                {liked ? "❤️" : "🤍"}
               </button>
-              <button
-                type="button"
-                className="btn btn-outline-danger"
-                onClick={() => onVoirLikeurs(bouquet)}
-                title="Voir qui a liké ce bouquet"
-              >
-                {bouquet.nbLikes ?? 0}
-              </button>
+              {authentifie && nbLikes != null && (
+                <button type="button" className="btn btn-outline-danger" onClick={() => onVoirLikeurs(bouquet)}
+                  title="Voir qui a liké ce bouquet">
+                  {nbLikes}
+                </button>
+              )}
             </div>
-            <button type="button" className="btn btn-petal btn-sm" onClick={() => onCommander(bouquet)}>
-              Commander
+            <button type="button" className="btn btn-petal btn-sm" onClick={() => onAjouter(bouquet)} disabled={!authentifie}>
+              Ajouter au panier
             </button>
           </div>
         </div>

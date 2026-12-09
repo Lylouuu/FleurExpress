@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import Menu from "./components/Menu.jsx";
 import Accueil from "./pages/Accueil.jsx";
 import Connexion from "./pages/Connexion.jsx";
 import Backoffice from "./pages/Backoffice.jsx";
-import { api } from "./api.js";
+import Panier from "./pages/Panier.jsx";
 
-// Navigation simple par le hash de l'URL : #/  #/connexion  #/backoffice
+// Navigation simple par le hash de l'URL : #/  #/connexion  #/panier  #/backoffice
 function useHash() {
   const [hash, setHash] = useState(location.hash || "#/");
   useEffect(() => {
@@ -18,19 +19,12 @@ function useHash() {
 
 export default function App() {
   const page = useHash();
-  // Utilisateur connecté (session côté serveur), undefined = pas encore vérifié
-  const [utilisateur, setUtilisateur] = useState(undefined);
-
+  const userId = useSelector((s) => s.auth.user?.id);
   const [alerte, setAlerte] = useState(null);
 
-  useEffect(() => {
-    api("/api/auth/me").then(setUtilisateur).catch(() => setUtilisateur(null));
-  }, []);
-
-  // Le serveur ne reconnaît plus la session : on déconnecte et on renvoie vers la connexion
+  // JWT expiré ou révoqué (voir api.js) : on renvoie vers la connexion
   useEffect(() => {
     const perdue = () => {
-      setUtilisateur(null);
       setAlerte("Votre session a expiré : reconnectez-vous pour continuer.");
       location.hash = "#/connexion";
     };
@@ -38,21 +32,20 @@ export default function App() {
     return () => window.removeEventListener("session-perdue", perdue);
   }, []);
 
-  function connecte(user) {
-    setAlerte(null);
-    setUtilisateur(user);
-  }
-
-  if (utilisateur === undefined) return null;
+  useEffect(() => {
+    if (userId) setAlerte(null);
+  }, [userId]);
 
   let contenu;
-  if (page === "#/connexion") contenu = <Connexion setUtilisateur={connecte} alerte={alerte} />;
-  else if (page === "#/backoffice") contenu = <Backoffice utilisateur={utilisateur} />;
-  else contenu = <Accueil key={utilisateur?.id ?? "anonyme"} utilisateur={utilisateur} />;
+  if (page === "#/connexion") contenu = <Connexion alerte={alerte} />;
+  else if (page === "#/backoffice") contenu = <Backoffice />;
+  else if (page === "#/panier") contenu = <Panier />;
+  // key : la liste est rechargée (avec ou sans prix) quand l'utilisateur change
+  else contenu = <Accueil key={userId ?? "anonyme"} />;
 
   return (
     <>
-      <Menu utilisateur={utilisateur} setUtilisateur={setUtilisateur} />
+      <Menu />
       {contenu}
     </>
   );

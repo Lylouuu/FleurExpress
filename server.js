@@ -28,8 +28,9 @@ server.use(express.static(path.join(__dirname, 'public')))
 
 // API
 server.use(identifier) // req.user = utilisateur courant (ou null)
+server.use("/api/user", require("./routes/user"))         // contrôleur user (JWT)
 server.use("/api/bouquets", require("./routes/bouquets")) // Router + contrôleur Bouquet
-server.use("/api/auth", require("./routes/auth"))
+server.use("/api/auth", require("./routes/auth")) // ancienne connexion par session (pages HTML de views/)
 server.use("/api/backoffice", require("./routes/backoffice"))
 const api = require("./routes/api")
 server.use("/api", api)

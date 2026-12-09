@@ -16,6 +16,8 @@ npm run dev            # front React sur http://localhost:5173
 
 Comptes de test : `admin / admin123` (employé), `lynda / lynda123` et `karim / karim123` (clients).
 
+Secret JWT : variable d’environnement `JWT_SECRET` (une valeur de développement est utilisée sinon).
+
 ---
 
 ## Série 2 – Exercice 2
@@ -128,3 +130,40 @@ un cookie, pas à l'utilisateur, donc le brouillon ne serait pas retrouvé depui
 | GET | `/api/bouquets/:id/likes` | nombre de likes |
 | GET | `/api/bouquets/:id/likeurs` | utilisateurs qui ont liké |
 | POST | `/api/bouquets/:id/like` | like / unlike de l'utilisateur connecté |
+
+---
+
+## Série 3 – Exercice 3 : Authentification, JWT
+
+### Q1 – Authentifier un utilisateur
+- Front : `pages/Connexion.jsx` (formulaire login / password). Le submit appelle `POST /api/user`.
+  La réponse positive `{ token, user: { nomComplet, … }, likes: { idBouquet: nbLikes }, mesLikes }`
+  est stockée dans l'état global Redux (`store.js`, slice `auth`).
+- `auth.js` : `isAuthentificated(state)` et `whoIsAuthentificated(state)` consultent maintenant
+  l'état Redux ; elles servent de sélecteurs : `useSelector(isAuthentificated)`.
+- Back : `routes/user.js` → `controllers/userController.js` (`login`) ; le JWT est signé avec
+  `jsonwebtoken` (`middlewares/auth.js`, `creerJeton`), valable 8 h.
+
+### Q2 – Savoir côté back-end que l'utilisateur est authentifié
+Le middleware `identifier` (`middlewares/auth.js`) est appliqué à toutes les routes : il lit
+`Authorization: Bearer <jwt>`, vérifie la signature, l'expiration et que le jeton n'a pas été
+révoqué, puis remplit `req.user`. Les autres routes l'utilisent :
+- `GET /api/bouquets` : sans authentification, ni `prix` ni `nbLikes` (ni prix des fleurs) ;
+- `GET /api/fleurs` : sans authentification, pas de `prixUnitaire` ;
+- likes, likeurs, achats : authentification requise ; ajout / modification / suppression de
+  bouquet : employé requis.
+
+### Q3 – fetchData / postData
+`client/src/api.js` : l'en-tête `Authorization: Bearer <jwt>` est ajouté seulement si un jeton est
+présent dans l'état Redux. Si le serveur répond 401 alors qu'un jeton était envoyé (expiré ou
+révoqué), le front se déconnecte et renvoie vers la connexion.
+
+### Q4 – Panier
+`pages/Panier.jsx` (slice Redux `panier`, conservé dans localStorage) : « Acheter » envoie
+`POST /api/achats` avec la liste des bouquets `{ lignes: [{ bouquetId, quantite }] }` et le JWT.
+
+### Q5 – Logout
+Le nom de l'utilisateur dans le menu ouvre un sous-menu avec « Logout » (`components/Menu.jsx`).
+- Front : `POST /api/user/logout` puis action Redux `deconnecte` (le jeton est oublié).
+- Back : `userController.logout` révoque le JWT (table `JetonRevoques`) : il est refusé ensuite
+  même s'il n'a pas encore expiré.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, json, prixDA } from "../api";
+import { useSelector } from "react-redux";
+import { fetchData, postData, postFormulaire, prixDA } from "../api";
 
 // Série 3 Q9 : formulaire back-office de confection d'un bouquet.
 // Le bouquet en cours (brouillon) est stocké côté serveur dans la SESSION
@@ -7,14 +8,15 @@ import { api, json, prixDA } from "../api";
 // sauvegardé en base pour être retrouvé après une déconnexion.
 const URL = "/api/backoffice/brouillon";
 
-export default function Backoffice({ utilisateur }) {
+export default function Backoffice() {
+  const utilisateur = useSelector((s) => s.auth.user);
   const [fleurs, setFleurs] = useState([]);
   const [brouillon, setBrouillon] = useState(null);
   const [message, setMessage] = useState(null);
 
   useEffect(() => {
     if (utilisateur?.role !== "employe") return;
-    Promise.all([api("/api/fleurs"), api(URL)])
+    Promise.all([fetchData("/api/fleurs"), fetchData(URL)])
       .then(([f, b]) => { setFleurs(f); setBrouillon(b); })
       .catch((e) => setMessage({ type: "danger", texte: e.message }));
   }, [utilisateur]);
@@ -44,31 +46,31 @@ export default function Backoffice({ utilisateur }) {
 
   function enregistrerInfos(e) {
     e.preventDefault();
-    action(() => api(`${URL}/infos`, json("PUT", donnees(e))), "Informations enregistrées.");
+    action(() => postData(`${URL}/infos`, donnees(e), "PUT"), "Informations enregistrées.");
   }
 
   function ajouterFleur(e) {
     e.preventDefault();
-    action(() => api(`${URL}/fleurs`, json("POST", donnees(e))));
+    action(() => postData(`${URL}/fleurs`, donnees(e)));
   }
 
   function envoyerImage(e) {
     e.preventDefault();
-    action(() => api(`${URL}/image`, { method: "POST", body: new FormData(e.target) }), "Image téléversée.");
+    action(() => postFormulaire(`${URL}/image`, new FormData(e.target)), "Image téléversée.");
     e.target.reset();
   }
 
   async function finaliser() {
-    const bouquet = await action(() => api(`${URL}/finaliser`, { method: "POST" }));
+    const bouquet = await action(() => postData(`${URL}/finaliser`));
     if (bouquet) {
-      setBrouillon(await api(URL));
+      setBrouillon(await fetchData(URL));
       setMessage({ type: "success", texte: `Bouquet « ${bouquet.nom} » créé !` });
     }
   }
 
   function abandonner() {
     if (confirm("Abandonner le bouquet en cours ?")) {
-      action(() => api(URL, { method: "DELETE" }), "Brouillon supprimé.");
+      action(() => fetchData(URL, "DELETE"), "Brouillon supprimé.");
     }
   }
 
@@ -160,7 +162,7 @@ export default function Backoffice({ utilisateur }) {
                     <td>{prixDA(l.prixUnitaire * l.quantite)}</td>
                     <td>
                       <button className="btn btn-sm btn-link text-danger p-0"
-                        onClick={() => action(() => api(`${URL}/fleurs/${l.fleurId}`, { method: "DELETE" }))}>
+                        onClick={() => action(() => fetchData(`${URL}/fleurs/${l.fleurId}`, "DELETE"))}>
                         Retirer
                       </button>
                     </td>

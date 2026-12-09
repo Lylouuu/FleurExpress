@@ -19,9 +19,18 @@ async function idsLikesDe(userId) {
     return new Set(likes.map((l) => l.BouquetId));
 }
 
-// Mise en forme d'un bouquet pour le front
-function enJson(bouquet, likes) {
-    return { ...bouquet.toJSON(), likeParMoi: likes.has(bouquet.id) };
+// Mise en forme d'un bouquet pour le front.
+// Exercice 3 - Q2 : sans authentification, ni le prix ni le nombre de likes
+// (ni le prix des fleurs qui le composent) ne sont envoyés.
+function enJson(bouquet, likes, authentifie) {
+    const b = bouquet.toJSON();
+    if (!authentifie) {
+        delete b.prix;
+        delete b.nbLikes;
+        b.fleurs = (b.fleurs ?? []).map(({ prixUnitaire, ...f }) => f);
+        return b;
+    }
+    return { ...b, likeParMoi: likes.has(bouquet.id) };
 }
 
 // Vérifie et normalise la composition : [{ fleurId, quantite }]
@@ -106,13 +115,13 @@ async function lister(req, res) {
         Bouquet.findAll({ where, include: includeFleurs, order: [["id", "ASC"]] }),
         idsLikesDe(utilisateur(req)?.id),
     ]);
-    res.json(bouquets.map((b) => enJson(b, likes)));
+    res.json(bouquets.map((b) => enJson(b, likes, Boolean(req.user))));
 }
 
 // GET /api/bouquets/:id
 async function obtenir(req, res) {
     const bouquet = await trouver(req.params.id, { include: includeFleurs });
-    res.json(enJson(bouquet, await idsLikesDe(utilisateur(req)?.id)));
+    res.json(enJson(bouquet, await idsLikesDe(utilisateur(req)?.id), Boolean(req.user)));
 }
 
 // POST /api/bouquets  { nom, categorie, description, image, prix, fleurs: [{ fleurId, quantite }] }

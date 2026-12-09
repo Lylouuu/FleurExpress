@@ -6,8 +6,10 @@ const { definirLike } = require("../controllers/bouquetController");
 
 const router = express.Router();
 
+// Exercice 3 - Q2 : pas de prix si l'utilisateur n'est pas authentifié
 router.get("/fleurs", async (req, res) => {
-    res.json(await Fleur.findAll({ order: [["nom", "ASC"]] }));
+    const attributes = req.user ? undefined : { exclude: ["prixUnitaire"] };
+    res.json(await Fleur.findAll({ attributes, order: [["nom", "ASC"]] }));
 });
 
 // Achat : body { lignes: [{ bouquetId, quantite }] }
