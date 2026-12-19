@@ -1,19 +1,19 @@
 import { useDispatch, useSelector } from "react-redux";
 import { postData } from "../api";
-import { isAuthentificated, whoIsAuthentificated } from "../auth";
+import { isAuthentificated, userRole, whoIsAuthentificated } from "../auth";
 import { deconnecte } from "../store";
 import { enregistrerBouquets } from "../stockage";
 
 // Menu : « Mon Compte » porte le nom complet de l'utilisateur authentifié,
-// avec un sous-menu contenant « Logout » (Q5).
+// avec un sous-menu contenant « Mes achats » et « Logout ».
 export default function Menu() {
   const authentifie = useSelector(isAuthentificated);
   const nom = useSelector(whoIsAuthentificated);
-  const role = useSelector((s) => s.auth.user?.role);
+  const role = useSelector(userRole);
   const nbArticles = useSelector((s) => s.panier.lignes.reduce((n, l) => n + l.quantite, 0));
   const dispatch = useDispatch();
 
-  // Q5 : logout -> action logout du contrôleur user côté back-end, puis côté front
+  // Logout : action logout du contrôleur user (révocation JWT + suppression cookie httpOnly)
   async function logout() {
     try {
       await postData("/api/user/logout");
@@ -47,6 +47,7 @@ export default function Menu() {
                 <>
                   {role === "employe" && <li><a className="dropdown-item" href="#/backoffice">Back-office</a></li>}
                   <li><a className="dropdown-item" href="#/panier">Mon panier</a></li>
+                  <li><a className="dropdown-item" href="#/mes-achats">Mes achats</a></li>
                   <li><hr className="dropdown-divider" /></li>
                   <li><button className="dropdown-item" onClick={logout}>Logout</button></li>
                 </>

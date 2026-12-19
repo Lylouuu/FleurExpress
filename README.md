@@ -167,3 +167,46 @@ Le nom de l'utilisateur dans le menu ouvre un sous-menu avec « Logout » (`comp
 - Front : `POST /api/user/logout` puis action Redux `deconnecte` (le jeton est oublié).
 - Back : `userController.logout` révoque le JWT (table `JetonRevoques`) : il est refusé ensuite
   même s'il n'a pas encore expiré.
+
+---
+
+## Série 3 – Exercice 4 : Rôles, historique des achats et persistance de la connexion
+
+### Q1 – Attribut `role` sur `User`, seed, JWT et Redux
+- `models/index.js` : `User.role` de type `ENUM("client", "employe")`, `allowNull: false`, défaut `"client"`.
+- `seed.js` : données de test sans écrasement (`findOrCreate`) avec `admin` (`employe`), `lynda` (`client`) et `karim` (`client`).
+- `middlewares/auth.js` (`creerJeton`) : le JWT embarque `{ id, login, nomComplet, role }`.
+- `controllers/userController.js` (`login`) : renvoie `{ token, user: { id, login, nomComplet, role }, role, likes, mesLikes }`, stocké dans l'état global Redux (`client/src/store.js`, slice `auth`).
+
+### Q2 – Middleware `requireRole` et codes HTTP
+- `middlewares/auth.js` : `requireRole(role)` retourne un middleware Express protégeant une route selon le rôle.
+- `routes/bouquets.js` : `POST /api/bouquets`, `PUT /api/bouquets/:id` et `DELETE /api/bouquets/:id` sont protégés par `requireRole("employe")`.
+- **Utilisateur non authentifié → `401 Unauthorized`** : l'identité de l'utilisateur n'est pas connue (absence de jeton ou jeton invalide/expiré/révoqué).
+- **Utilisateur authentifié sans le rôle exigé → `403 Forbidden`** : le serveur connaît l'identité de l'utilisateur, mais lui refuse l'accès à cette ressource faute de droits suffisants.
+
+### Q3 – Affichage conditionnel côté React
+- `client/src/pages/Accueil.jsx` : bouton **« + Ajouter un bouquet »** affiché uniquement si `role === "employe"` (ouvre `components/FormulaireBouquet.jsx`).
+- `client/src/components/Bouquet.jsx` : boutons **« Modifier »** et **« Supprimer »** affichés uniquement si `role === "employe"`.
+- **Pourquoi React ne suffit pas ?** Le code front-end s'exécute chez le client : l'état Redux ou le DOM peuvent être modifiés dans les DevTools, et n'importe qui peut envoyer directement des requêtes HTTP (`POST`/`PUT`/`DELETE`) à l'API avec `curl`, Postman ou `fetch`. La vraie sécurité doit toujours être appliquée côté serveur (`requireRole`).
+- **Comment tester ?** Appeler `POST`, `PUT` ou `DELETE /api/bouquets` directement avec `curl` ou Postman :
+  - sans token/cookie → réponse `401` ;
+  - avec un compte `client` (`lynda`) → réponse `403` ;
+  - avec un compte `employe` (`admin`) → réponse `201` / `200`.
+
+### Q4 – Historique des achats
+- `routes/api.js` : `GET /api/achats` (protégée par `requireAuth`) renvoie les achats de `req.user.id` avec `date`, `bouquets` (`nom`, `quantite`, `prixUnitaire`, `sousTotal`) et `total` / `montantTotal` **calculé côté back-end** à partir des lignes d'achat (`quantite * prixUnitaire`).
+- `client/src/components/Menu.jsx` : élément **« Mes achats »** dans le sous-menu du nom de l'utilisateur (`#/mes-achats`).
+- `client/src/pages/MesAchats.jsx` : affiche l'historique détaillé des achats de l'utilisateur connecté.
+- **Un utilisateur peut-il consulter les achats d'un autre ?** **Non.** La requête filtre strictement par `where: { UserId: req.user.id }`, où `req.user.id` provient du JWT vérifié par le serveur (signature cryptographique avec `JWT_SECRET`) et non d'un paramètre envoyé par le client (URL, query ou body).
+
+### Q5 – Cookie `httpOnly` et `/api/user/me`
+- `controllers/userController.js` :
+  - `login` place le JWT dans un cookie `httpOnly` valable **1 heure** (`maxAge: 60 * 60 * 1000`, `httpOnly: true`, `sameSite: "lax"`, `secure: process.env.NODE_ENV === "production"`).
+  - `logout` révoque le JWT et efface le cookie avec `res.clearCookie(...)`.
+  - `GET /api/user/me` renvoie `{ nomComplet, role, user, likes, mesLikes }` à partir du cookie (ou `401` si non authentifié).
+- `middlewares/auth.js` (`identifier`) : accepte le JWT **soit** dans `Authorization: Bearer <token>`, **soit** dans le cookie `httpOnly` `jwt`.
+- `client/src/App.jsx` : appelle `GET /api/user/me` au chargement pour remplir Redux (le JWT n'est plus stocké dans `localStorage`).
+- **Configuration `fetch` / CORS :**
+  - Côté front : `fetch(url, { credentials: "include" })` (configuré dans `client/src/api.js`).
+  - Côté back : en cross-origin, `Access-Control-Allow-Origin` avec l'origine exacte (jamais `*`) et `Access-Control-Allow-Credentials: true` (configuré dans `server.js`, en complément du proxy Vite dans `client/vite.config.js`).
+- **Pourquoi `httpOnly` (non lisible par JavaScript) ?** Pour se protéger contre les attaques **XSS** (Cross-Site Scripting) : si un script malveillant est injecté dans la page, il ne peut pas lire le cookie via `document.cookie` ni voler le JWT.

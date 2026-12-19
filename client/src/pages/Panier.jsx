@@ -4,8 +4,8 @@ import { postData, prixDA } from "../api";
 import { isAuthentificated } from "../auth";
 import { changerQuantite, retirer, vider } from "../store";
 
-// Série 3 - Exercice 3 - Q4 : panier. L'achat envoie la liste des bouquets
-// avec le JWT (en-tête Authorization ajouté par postData).
+// Série 3 - Exercices 3 & 4 : panier. L'achat envoie la liste des bouquets
+// avec le cookie httpOnly JWT (credentials: "include" ajouté par postData).
 export default function Panier() {
   const lignes = useSelector((s) => s.panier.lignes);
   const authentifie = useSelector(isAuthentificated);
@@ -23,7 +23,11 @@ export default function Panier() {
       });
       dispatch(vider());
       const date = new Date(achat.date).toLocaleString("fr-FR");
-      setMessage({ type: "success", texte: `Achat n°${achat.id} du ${date} enregistré : ${prixDA(achat.montantTotal)}.` });
+      setMessage({
+        type: "success",
+        texte: `Achat n°${achat.id} du ${date} enregistré : ${prixDA(achat.montantTotal)}.`,
+        lienAchats: true,
+      });
     } catch (e) {
       setMessage({ type: "danger", texte: e.message });
     } finally {
@@ -35,7 +39,12 @@ export default function Panier() {
     <main className="container page" style={{ maxWidth: 860 }}>
       <h2 className="page-titre">Mon panier</h2>
       <p className="page-sous-titre">Vérifiez vos bouquets avant de valider l'achat.</p>
-      {message && <div className={`alert alert-${message.type}`}>{message.texte}</div>}
+      {message && (
+        <div className={`alert alert-${message.type} d-flex justify-content-between align-items-center`}>
+          <span>{message.texte}</span>
+          {message.lienAchats && <a href="#/mes-achats" className="alert-link">Voir mes achats</a>}
+        </div>
+      )}
 
       {!authentifie && (
         <div className="alert alert-warning">

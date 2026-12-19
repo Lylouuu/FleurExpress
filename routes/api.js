@@ -37,13 +37,46 @@ router.post("/achats", requireAuth, async (req, res) => {
     }
 });
 
+// Exercice 4 - Q4 : historique des achats de l'utilisateur authentifié.
+// Le total de chaque achat est calculé côté back-end à partir des lignes d'achat.
 router.get("/achats", requireAuth, async (req, res) => {
     const achats = await Achat.findAll({
         where: { UserId: req.user.id },
-        include: { model: Bouquet, as: "bouquets", attributes: ["id", "nom"], through: { attributes: ["quantite", "prixUnitaire"] } },
+        include: {
+            model: Bouquet,
+            as: "bouquets",
+            attributes: ["id", "nom", "image"],
+            through: { attributes: ["quantite", "prixUnitaire"] },
+        },
         order: [["date", "DESC"]],
     });
-    res.json(achats);
+
+    const historique = achats.map((achat) => {
+        const bouquets = achat.bouquets.map((b) => {
+            const quantite = b.LigneAchat.quantite;
+            const prixUnitaire = b.LigneAchat.prixUnitaire;
+            const sousTotal = quantite * prixUnitaire;
+            return {
+                id: b.id,
+                nom: b.nom,
+                image: b.image,
+                quantite,
+                prixUnitaire,
+                sousTotal,
+                LigneAchat: { quantite, prixUnitaire },
+            };
+        });
+        const total = bouquets.reduce((somme, l) => somme + l.sousTotal, 0);
+        return {
+            id: achat.id,
+            date: achat.date,
+            bouquets,
+            total,
+            montantTotal: total,
+        };
+    });
+
+    res.json(historique);
 });
 
 // Ancienne route de la Série 2 (GET /like?id=...), reprogrammée sur la base :

@@ -1,14 +1,16 @@
 import { useSelector } from "react-redux";
 import { prixDA } from "../api";
-import { isAuthentificated } from "../auth";
+import { isAuthentificated, userRole } from "../auth";
 
 // Carte d'un bouquet : composition, like (grisé si non authentifié), nombre de
 // likes cliquable (liste des likeurs), ajout au panier.
-// Sans authentification, le back-end n'envoie ni le prix ni le nombre de likes.
+// Exercice 4 - Q3 : les boutons « Modifier » et « Supprimer » ne sont affichés que
+// si l'utilisateur a le rôle « employe ».
 const COULEURS = ["head-rose", "head-tulip", "head-field", "head-sun"];
 
-export default function Bouquet({ bouquet, couleur = 0, onLike, onVoirLikeurs, onAjouter }) {
+export default function Bouquet({ bouquet, couleur = 0, onLike, onVoirLikeurs, onAjouter, onModifier, onSupprimer }) {
   const authentifie = useSelector(isAuthentificated);
+  const estEmploye = useSelector(userRole) === "employe";
   const nbLikes = useSelector((s) => s.auth.likes[bouquet.id]) ?? bouquet.nbLikes;
   const liked = useSelector((s) => s.auth.mesLikes.includes(bouquet.id));
 
@@ -51,9 +53,19 @@ export default function Bouquet({ bouquet, couleur = 0, onLike, onVoirLikeurs, o
               )}
             </div>
             <button type="button" className="btn btn-petal btn-sm" onClick={() => onAjouter(bouquet)} disabled={!authentifie}>
-              🛒 Ajouter
+              🛒 Panier
             </button>
           </div>
+          {estEmploye && (
+            <div className="w-100 d-flex gap-2 pt-2 border-top">
+              <button type="button" className="btn btn-outline-primary btn-sm flex-grow-1" onClick={() => onModifier?.(bouquet)}>
+                Modifier
+              </button>
+              <button type="button" className="btn btn-outline-danger btn-sm flex-grow-1" onClick={() => onSupprimer?.(bouquet)}>
+                Supprimer
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

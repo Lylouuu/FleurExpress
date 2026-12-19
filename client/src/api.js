@@ -1,19 +1,20 @@
-// Série 3 - Exercice 3 - Q3 : fetchData / postData ajoutent l'en-tête
-// Authorization avec le JWT s'il est présent dans l'état Redux, sinon rien.
+// Série 3 - Exercices 3 & 4 : requêtes HTTP avec credentials: "include"
+// pour que le navigateur envoie et reçoive automatiquement le cookie httpOnly JWT.
 import { store, deconnecte } from "./store";
 
-function entetes(supplementaires = {}) {
-  const { token } = store.getState().auth;
-  return token ? { ...supplementaires, Authorization: `Bearer ${token}` } : supplementaires;
-}
+const ROUTES_AUTH = new Set(["/api/user", "/api/user/login", "/api/user/me"]);
 
 async function requete(url, options = {}) {
-  const avecJeton = Boolean(store.getState().auth.token);
-  const rep = await fetch(url, { ...options, headers: entetes(options.headers) });
+  const etaitConnecte = Boolean(store.getState().auth.user);
+  const rep = await fetch(url, {
+    ...options,
+    credentials: "include",
+    headers: options.headers,
+  });
   const data = await rep.json().catch(() => ({}));
   if (!rep.ok) {
-    // JWT expiré ou révoqué : on se déconnecte côté front
-    if (rep.status === 401 && avecJeton && url !== "/api/user") {
+    // Cookie expiré ou révoqué : on se déconnecte côté front
+    if (rep.status === 401 && etaitConnecte && !ROUTES_AUTH.has(url)) {
       store.dispatch(deconnecte());
       window.dispatchEvent(new Event("session-perdue"));
     }

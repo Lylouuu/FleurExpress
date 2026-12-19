@@ -8,6 +8,24 @@ const SequelizeStore = require("./sessionStore")
 
 const server = express();
 
+// Exercice 4 - Q5 : autoriser le front React en cross-origin avec les cookies (credentials)
+const ORIGINES_AUTORISEES = new Set([
+  process.env.CLIENT_ORIGIN || "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+server.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ORIGINES_AUTORISEES.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    res.setHeader("Vary", "Origin");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
 server.use(express.json())
 server.use(express.urlencoded({ extended: true }))
 
